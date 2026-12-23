@@ -1,0 +1,42 @@
+name: Windows RDP (Auto-Restart 6h)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Download and Install Tailscale
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://pkgs.tailscale.com/stable/tailscale-setup-latest-amd64.msi" -OutFile "tailscale.msi"
+          Start-Process msiexec.exe -Wait -ArgumentList "/I tailscale.msi /quiet"
+
+      - name: Authenticate Tailscale
+        shell: pwsh
+        env:
+          TS_AUTHKEY: ${{ secrets.TS_AUTHKEY }}
+        run: |
+          & "C:\Program Files\Tailscale\tailscale.exe" up --authkey="$env:TS_AUTHKEY" --hostname="github-win-vps" --unattended
+          Start-Sleep -Seconds 5
+          $ip = & "C:\Program Files\Tailscale\tailscale.exe" ip -4
+          Write-Output "=== TAILSCALE IP: $ip ==="
+
+      - name: Enable RDP and Set Password
+        shell: pwsh
+        run: |
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+          net user runneradmin "Vps@123456"
+
+      - name: Keep Alive (6 Hours)
+        shell: pwsh
+        run: |
+          Write-Output "Username: runneradmin"
+          Write-Output "Password: Vps@123456"
+          Start-Sleep -Seconds 21000
