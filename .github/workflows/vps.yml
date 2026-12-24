@@ -1,4 +1,4 @@
-name: Windows RDP (Auto-Restart 6h)
+name: Windows RDP (Auto Restart 6h)
 
 on:
   workflow_dispatch:
