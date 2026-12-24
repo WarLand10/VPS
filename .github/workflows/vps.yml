@@ -1,4 +1,4 @@
-name: Windows RDP (Auto Restart 6h)
+name: Windows RDP (Auto-Restart 6h)
 
 on:
   workflow_dispatch:
@@ -37,6 +37,6 @@ jobs:
       - name: Keep Alive (6 Hours)
         shell: pwsh
         run: |
-          Write-Output "Username: runneradmin"
+          Write-Output "Username: "
           Write-Output "Password: Vps@123456"
           Start-Sleep -Seconds 21000
